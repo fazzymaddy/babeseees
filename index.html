@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Us 💕</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1a0a0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Us 💕" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --rose: #c8536a;
+      --blush: #e8a0af;
+      --cream: #f5ede8;
+      --deep: #1a0a0f;
+      --warm: #2e1219;
+      --gold: #c9a96e;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--deep);
+      color: var(--cream);
+      font-family: 'Jost', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 100;
+      opacity: 0.4;
+    }
+
+    /* Ambient glow */
+    body::after {
+      content: '';
+      position: fixed;
+      top: -20%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(200,83,106,0.15) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== SHARED NAV ===== */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 1.8rem;
+      background: linear-gradient(to bottom, rgba(26,10,15,0.95), transparent);
+    }
+
+    nav .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 1.4rem;
+      color: var(--blush);
+      letter-spacing: 0.05em;
+    }
+
+    nav .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    nav .nav-links a {
+      color: rgba(245,237,232,0.6);
+      text-decoration: none;
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      transition: color 0.3s;
+      font-weight: 300;
+    }
+
+    nav .nav-links a:hover,
+    nav .nav-links a.active {
+      color: var(--blush);
+    }
+
+    /* ===== HERO / TODAY VIEW ===== */
+    #page-today {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5rem 1.5rem 3rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .date-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: fadeUp 0.8s 0.2s forwards;
+    }
+
+    .photo-frame {
+      position: relative;
+      width: min(320px, 80vw);
+      aspect-ratio: 3/4;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.4s forwards;
+    }
+
+    .photo-frame::before {
+      content: '';
+      position: absolute;
+      inset: -3px;
+      background: linear-gradient(135deg, var(--rose), var(--gold), var(--rose));
+      border-radius: 2px;
+      z-index: -1;
+      opacity: 0.7;
+    }
+
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      border-radius: 1px;
+      filter: saturate(0.9) contrast(1.05);
+    }
+
+    .photo-frame .no-photo {
+      width: 100%;
+      height: 100%;
+      background: var(--warm);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      border-radius: 1px;
+    }
+
+    .photo-frame .no-photo span {
+      font-size: 3rem;
+    }
+
+    .photo-frame .no-photo p {
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      color: rgba(245,237,232,0.4);
+      text-align: center;
+      padding: 0 1rem;
+    }
+
+    .days-together {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 0.9rem;
+      color: var(--gold);
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.6s forwards;
+    }
+
+    .daily-message {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(1.4rem, 5vw, 1.9rem);
+      line-height: 1.5;
+      text-align: center;
+      color: var(--cream);
+      max-width: 340px;
+      opacity: 0;
+      animation: fadeUp 0.9s 0.8s forwards;
+      position: relative;
+      padding: 0 1rem;
+    }
+
+    .daily-message::before,
+    .daily-message::after {
+      content: '"';
+      font-size: 4rem;
+      color: rgba(200,83,106,0.2);
+      position: absolute;
+      font-family: 'Cormorant Garamond', serif;
+      line-height: 1;
+    }
+
+    .daily-message::before { top: -0.5rem; left: -0.5rem; }
+    .daily-message::after { content: '"'; bottom: -1.5rem; right: -0.5rem; }
+
+    .no-message-yet {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.8rem;
+      color: rgba(245,237,232,0.35);
+      letter-spacing: 0.1em;
+      font-style: normal;
+    }
+
+    /* ===== COUNTDOWN PILL ===== */
+    .countdown-pill {
+      margin-top: 3rem;
+      display: flex;
+      gap: 1.5rem;
+      opacity: 0;
+      animation: fadeUp 0.9s 1s forwards;
+    }
+
+    .count-unit {
+      text-align: center;
+    }
+
+    .count-unit .num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.2rem;
+      color: var(--rose);
+      line-height: 1;
+      display: block;
+    }
+
+    .count-unit .lbl {
+      font-size: 0.55rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(245,237,232,0.4);
+      display: block;
+      margin-top: 0.3rem;
+    }
+
+    .count-divider {
+      font-size: 1.8rem;
+      color: rgba(200,83,106,0.3);
+      align-self: flex-start;
+      padding-top: 0.3rem;
+    }
+
+    /* ===== ADMIN PAGE ===== */
+    #page-admin {
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+      padding: 6rem 1.5rem 3rem;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    #page-admin.visible { display: flex; }
+
+    .admin-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-style: italic;
+      color: var(--blush);
+      margin-bottom: 0.5rem;
+    }
+
+    .admin-subtitle {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: rgba(245,237,232,0.4);
+      margin-bottom: 3rem;
+    }
+
+    .field-group {
+      margin-bottom: 2rem;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.8rem;
+    }
+
+    textarea, input[type="text"], input[type="date"], input[type="password"] {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(200,83,106,0.2);
+      color: var(--cream);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.1rem;
+      padding: 1rem;
+      border-radius: 2px;
+      outline: none;
+      transition: border-color 0.3s;
+      resize: none;
+    }
+
+    textarea:focus, input:focus {
+      border-color: rgba(200,83,106,0.6);
+    }
+
+    textarea { min-height: 120px; }
+
+    input[type="date"] {
+      font-family: 'Jost', sans-serif;
+      font-size: 0.9rem;
+      color-scheme: dark;
+    }
+
+    .photo-upload-area {
+      border: 1px dashed rgba(200,83,106,0.3);
+      border-radius: 2px;
+      padding: 2rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+    }
+
+    .photo-upload-area:hover {
+      border-color: rgba(200,83,106,0.7);
+      background: rgba(200,83,106,0.05);
+    }
+
+    .photo-upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+    .upload-text {
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      color: rgba(245,237,232,0.4);
+    }
+
+    .photo-preview {
+      width: 100%;
+      max-height: 200px;
+      object-fit: cover;
+      border-radius: 2px;
+      margin-top: 1rem;
+      display: none;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 1rem;
+      background: linear-gradient(135deg, var(--rose), #a03050);
+      border: none;
+      color: white;
+      font-family: 'Jost', sans-serif;
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-top: 1rem;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 30px rgba(200,83,106,0.3);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .success-toast {
+      position: fixed;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--rose);
+      color: white;
+      padding: 0.8rem 2rem;
+      border-radius: 100px;
+      font-size: 0.75rem;
+      letter-spacing: 0.15em;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+      z-index: 200;
+      white-space: nowrap;
+    }
+
+    .success-toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== LOGIN SCREEN ===== */
+    #page-login {
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    #page-login.visible { display: flex; }
+
+    .login-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 2.5rem;
+      color: var(--blush);
+      margin-bottom: 0.5rem;
+    }
+
+    .login-sub {
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      color: rgba(245,237,232,0.35);
+      text-transform: uppercase;
+      margin-bottom: 3rem;
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 320px;
+    }
+
+    /* ===== SETUP PAGE ===== */
+    #page-setup {
+      min-height: 100vh;
+      display: none;
+      flex-direction: column;
+      padding: 6rem 1.5rem 3rem;
+      max-width: 480px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    #page-setup.visible { display: flex; }
+
+    /* ===== ANIMATIONS ===== */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hearts floating */
+    .hearts {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      bottom: -50px;
+      font-size: 0.8rem;
+      animation: floatHeart linear infinite;
+      opacity: 0;
+    }
+
+    @keyframes floatHeart {
+      0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+      10% { opacity: 0.4; }
+      90% { opacity: 0.1; }
+      100% { opacity: 0; transform: translateY(-100vh) rotate(20deg); }
+    }
+
+    .divider-line {
+      width: 40px;
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--rose), transparent);
+      margin: 2rem auto;
+    }
+
+    .install-prompt {
+      position: fixed;
+      bottom: 1.5rem;
+      left: 1rem;
+      right: 1rem;
+      background: var(--warm);
+      border: 1px solid rgba(200,83,106,0.3);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      display: none;
+      align-items: center;
+      gap: 1rem;
+      z-index: 150;
+      animation: fadeUp 0.5s forwards;
+    }
+
+    .install-prompt.show { display: flex; }
+
+    .install-prompt p {
+      font-size: 0.75rem;
+      color: rgba(245,237,232,0.7);
+      flex: 1;
+      line-height: 1.4;
+    }
+
+    .install-prompt button {
+      background: var(--rose);
+      border: none;
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .install-dismiss {
+      background: none !important;
+      color: rgba(245,237,232,0.3) !important;
+      padding: 0.5rem !important;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Floating hearts -->
+  <div class="hearts" id="hearts"></div>
+
+  <!-- Nav -->
+  <nav>
+    <span class="logo">us ♡</span>
+    <ul class="nav-links">
+      <li><a href="#" class="active" data-page="today">Today</a></li>
+      <li><a href="#" data-page="admin" id="admin-link">Send Love</a></li>
+    </ul>
+  </nav>
+
+  <!-- TODAY PAGE -->
+  <section id="page-today">
+    <p class="date-label" id="today-date"></p>
+
+    <div class="photo-frame">
+      <img id="couple-photo" src="" alt="Us" style="display:none;" />
+      <div class="no-photo" id="no-photo">
+        <span>📸</span>
+        <p>Your photo will appear here</p>
+      </div>
+    </div>
+
+    <p class="days-together" id="days-together">♡ Day 0 together ♡</p>
+
+    <div class="daily-message" id="daily-message">
+      <span class="no-message-yet">No message yet today...</span>
+    </div>
+
+    <div class="countdown-pill" id="countdown">
+      <div class="count-unit">
+        <span class="num" id="c-years">0</span>
+        <span class="lbl">Years</span>
+      </div>
+      <span class="count-divider">·</span>
+      <div class="count-unit">
+        <span class="num" id="c-months">0</span>
+        <span class="lbl">Months</span>
+      </div>
+      <span class="count-divider">·</span>
+      <div class="count-unit">
+        <span class="num" id="c-days">0</span>
+        <span class="lbl">Days</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- LOGIN PAGE (for Send Love) -->
+  <section id="page-login">
+    <p class="login-title">Send Love</p>
+    <p class="login-sub">Your secret space ♡</p>
+    <div class="login-box">
+      <div class="field-group">
+        <label class="field-label">Your password</label>
+        <input type="password" id="login-password" placeholder="Enter your password..." />
+      </div>
+      <button class="btn-primary" id="login-btn">Enter ♡</button>
+      <p style="font-size:0.65rem; color:rgba(245,237,232,0.25); text-align:center; margin-top:1rem; letter-spacing:0.1em;">
+        First time? Password is: <strong style="color:var(--rose)">ourlove</strong><br>Change it in Setup after logging in.
+      </p>
+    </div>
+  </section>
+
+  <!-- ADMIN PAGE -->
+  <section id="page-admin">
+    <p class="admin-title">Today's message</p>
+    <p class="admin-subtitle">He'll see this when he opens the app ♡</p>
+
+    <div class="field-group">
+      <label class="field-label">Your message to him</label>
+      <textarea id="msg-input" placeholder="Write something sweet..."></textarea>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Update your photo (optional)</label>
+      <div class="photo-upload-area">
+        <input type="file" id="photo-input" accept="image/*" />
+        <div class="upload-icon">🌸</div>
+        <p class="upload-text">Tap to choose a photo of you two</p>
+      </div>
+      <img id="photo-preview" class="photo-preview" alt="Preview" />
+    </div>
+
+    <button class="btn-primary" id="save-btn">Send with love ♡</button>
+
+    <div class="divider-line"></div>
+
+    <div class="field-group">
+      <label class="field-label">Change password</label>
+      <input type="password" id="new-password" placeholder="New password..." />
+      <button class="btn-primary" id="save-password-btn" style="margin-top:0.8rem; background: rgba(200,83,106,0.3);">Update Password</button>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Anniversary / Start date</label>
+      <input type="date" id="start-date" />
+      <button class="btn-primary" id="save-date-btn" style="margin-top:0.8rem; background: rgba(200,83,106,0.3);">Save Date</button>
+    </div>
+  </section>
+
+  <!-- Install prompt -->
+  <div class="install-prompt" id="install-prompt">
+    <p>Add to your home screen for the full app experience 💕</p>
+    <button id="install-btn">Install</button>
+    <button class="install-dismiss" id="dismiss-install">✕</button>
+  </div>
+
+  <!-- Toast -->
+  <div class="success-toast" id="toast">Sent with love ♡</div>
+
+  <script>
+    // ===== STORAGE HELPERS =====
+    const store = {
+      get: (k) => {
+        try { return JSON.parse(localStorage.getItem(k)); } catch { return localStorage.getItem(k); }
+      },
+      set: (k, v) => localStorage.setItem(k, typeof v === 'object' ? JSON.stringify(v) : v),
+    };
+
+    // ===== STATE =====
+    let isAdmin = false;
+    let deferredPrompt = null;
+
+    // ===== NAV =====
+    const pages = {
+      today: document.getElementById('page-today'),
+      login: document.getElementById('page-login'),
+      admin: document.getElementById('page-admin'),
+    };
+
+    function showPage(name) {
+      Object.values(pages).forEach(p => { p.style.display = 'none'; p.classList.remove('visible'); });
+      const page = pages[name];
+      page.style.display = 'flex';
+      page.classList.add('visible');
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.classList.toggle('active', a.dataset.page === (name === 'login' ? 'admin' : name));
+      });
+    }
+
+    document.querySelectorAll('.nav-links a').forEach(a => {
+      a.addEventListener('click', e => {
+        e.preventDefault();
+        const target = a.dataset.page;
+        if (target === 'admin') {
+          if (isAdmin) showPage('admin');
+          else showPage('login');
+        } else {
+          showPage(target);
+        }
+      });
+    });
+
+    // ===== LOGIN =====
+    document.getElementById('login-btn').addEventListener('click', () => {
+      const pw = document.getElementById('login-password').value;
+      const savedPw = store.get('app-password') || 'ourlove';
+      if (pw === savedPw) {
+        isAdmin = true;
+        document.getElementById('login-password').value = '';
+        loadAdminValues();
+        showPage('admin');
+      } else {
+        document.getElementById('login-password').style.borderColor = 'rgba(200,83,106,0.8)';
+        setTimeout(() => document.getElementById('login-password').style.borderColor = '', 1000);
+      }
+    });
+
+    document.getElementById('login-password').addEventListener('keydown', e => {
+      if (e.key === 'Enter') document.getElementById('login-btn').click();
+    });
+
+    // ===== TODAY PAGE =====
+    function loadToday() {
+      // Date
+      const now = new Date();
+      document.getElementById('today-date').textContent =
+        now.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+
+      // Photo
+      const photo = store.get('couple-photo');
+      if (photo) {
+        document.getElementById('couple-photo').src = photo;
+        document.getElementById('couple-photo').style.display = 'block';
+        document.getElementById('no-photo').style.display = 'none';
+      }
+
+      // Message
+      const todayKey = now.toISOString().split('T')[0];
+      const msg = store.get('msg-' + todayKey) || store.get('msg-latest');
+      const msgEl = document.getElementById('daily-message');
+      if (msg) {
+        msgEl.textContent = msg;
+      }
+
+      // Countdown
+      const startStr = store.get('start-date');
+      if (startStr) {
+        const start = new Date(startStr);
+        const diff = now - start;
+        const totalDays = Math.floor(diff / (1000 * 60 * 60 * 24));
+        const years = Math.floor(totalDays / 365);
+        const months = Math.floor((totalDays % 365) / 30);
+        const days = totalDays % 30;
+        document.getElementById('days-together').textContent = `♡ Day ${totalDays} together ♡`;
+        document.getElementById('c-years').textContent = years;
+        document.getElementById('c-months').textContent = months;
+        document.getElementById('c-days').textContent = days;
+      }
+    }
+
+    // ===== ADMIN =====
+    function loadAdminValues() {
+      const startStr = store.get('start-date');
+      if (startStr) document.getElementById('start-date').value = startStr;
+      const photo = store.get('couple-photo');
+      if (photo) {
+        document.getElementById('photo-preview').src = photo;
+        document.getElementById('photo-preview').style.display = 'block';
+      }
+    }
+
+    // Photo preview
+    document.getElementById('photo-input').addEventListener('change', e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById('photo-preview').src = ev.target.result;
+        document.getElementById('photo-preview').style.display = 'block';
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Save message + photo
+    document.getElementById('save-btn').addEventListener('click', () => {
+      const msg = document.getElementById('msg-input').value.trim();
+      if (!msg) return;
+
+      const todayKey = new Date().toISOString().split('T')[0];
+      store.set('msg-' + todayKey, msg);
+      store.set('msg-latest', msg);
+
+      const photoSrc = document.getElementById('photo-preview').src;
+      if (photoSrc && photoSrc !== window.location.href) {
+        store.set('couple-photo', photoSrc);
+      }
+
+      document.getElementById('msg-input').value = '';
+      loadToday();
+      showToast('Sent with love ♡');
+    });
+
+    // Save password
+    document.getElementById('save-password-btn').addEventListener('click', () => {
+      const pw = document.getElementById('new-password').value.trim();
+      if (!pw) return;
+      store.set('app-password', pw);
+      document.getElementById('new-password').value = '';
+      showToast('Password updated ♡');
+    });
+
+    // Save date
+    document.getElementById('save-date-btn').addEventListener('click', () => {
+      const d = document.getElementById('start-date').value;
+      if (!d) return;
+      store.set('start-date', d);
+      loadToday();
+      showToast('Date saved ♡');
+    });
+
+    // ===== TOAST =====
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    // ===== FLOATING HEARTS =====
+    function createHearts() {
+      const container = document.getElementById('hearts');
+      const symbols = ['♡', '♥', '❤', '✦'];
+      for (let i = 0; i < 12; i++) {
+        const h = document.createElement('span');
+        h.className = 'heart';
+        h.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        h.style.left = Math.random() * 100 + '%';
+        h.style.fontSize = (0.5 + Math.random() * 0.8) + 'rem';
+        h.style.animationDuration = (8 + Math.random() * 12) + 's';
+        h.style.animationDelay = (Math.random() * 10) + 's';
+        h.style.color = `rgba(200,83,106,${0.1 + Math.random() * 0.2})`;
+        container.appendChild(h);
+      }
+    }
+
+    // ===== PWA INSTALL =====
+    window.addEventListener('beforeinstallprompt', e => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!store.get('install-dismissed')) {
+        document.getElementById('install-prompt').classList.add('show');
+      }
+    });
+
+    document.getElementById('install-btn').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const result = await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('install-prompt').classList.remove('show');
+    });
+
+    document.getElementById('dismiss-install').addEventListener('click', () => {
+      store.set('install-dismissed', true);
+      document.getElementById('install-prompt').classList.remove('show');
+    });
+
+    // ===== SERVICE WORKER =====
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('sw.js').catch(() => {});
+    }
+
+    // ===== INIT =====
+    loadToday();
+    createHearts();
+    showPage('today');
+  </script>
+</body>
+</html>
